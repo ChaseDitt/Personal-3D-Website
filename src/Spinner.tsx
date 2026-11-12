@@ -1,18 +1,25 @@
 import { useRef } from 'react'
 import { useFrame, type ThreeElements } from '@react-three/fiber'
-import type { Mesh } from 'three'
+import { RigidBody, type RapierRigidBody } from '@react-three/rapier'
+import { Euler, Quaternion } from 'three'
 
-export function Spinner(props: ThreeElements['mesh']) {
-    const box = useRef<Mesh>(null!)
+const turn = new Euler()
+const rotation = new Quaternion()
 
-    useFrame((_state, delta) => {
-        box.current.rotation.y += delta
+export function Spinner() {
+    const body = useRef<RapierRigidBody>(null!)
+
+    useFrame((state) => {
+        turn.set(0, state.clock.elapsedTime * 0.8, 0)
+        body.current.setNextKinematicRotation(rotation.setFromEuler(turn))
     })
 
     return (
-        <mesh ref={box} castShadow {...props}>
-            <boxGeometry />
-            <meshStandardMaterial color="orange" />
-        </mesh>
+        <RigidBody ref={body} type="kinematicPosition" position={[0, 0.2, 0]}>
+            <mesh castShadow >
+                <boxGeometry args={[0.3, 0.4, 6]}/>
+                <meshStandardMaterial color="orange" />
+            </mesh>
+        </RigidBody>
     )
 }
