@@ -4,6 +4,9 @@ import { OrbitControls } from "@react-three/drei" // Controls to help move aroun
 import { Spinner } from './Spinner'
 import { Crate } from './Crate'
 
+//Player
+import { Player } from './Player'
+
 // Physics
 import { Suspense } from 'react'
 import { CuboidCollider, Physics, RigidBody } from '@react-three/rapier'
@@ -35,6 +38,7 @@ export function Experiance() {
 
                     {/* Dedicated file objects */}
                     <Spinner />
+                    <Player />
                     <Crate position={[2, 1, 0]} />
                     <Crate position={[2, 2, 0.2]} />
                     <Crate position={[2, 3, -0.2]} />
