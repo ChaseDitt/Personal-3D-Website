@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useRef, type RefObject } from 'react'
 import { CapsuleCollider, RigidBody, type RapierRigidBody, useRapier, CoefficientCombineRule } from '@react-three/rapier'
 import { Vector3, type Group } from 'three'
 
@@ -15,11 +15,17 @@ const direction = new Vector3()
 const JUMP_SPEED = 5
 const FEET = 0.85 // from the body's center to the bottom of the capsule
 const TURNING = 12 // How quickly the player model turns to face where they are going
+const UP = new Vector3(0, 1, 0)
+const forward = new Vector3()
+const right = new Vector3()
+
+ type PlayerProps = {
+        model: RefObject<Group | null> // The group holding the character's meshes, which the camera follows.
+    }
 
 
-export function Player() {
+export function Player({ model }: PlayerProps) {
     const body = useRef<RapierRigidBody>(null!)
-    const model = useRef<Group>(null!)
     const [, getKeys] = useKeyboardControls<Control>()
     const jumpWasDown = useRef(false)
     const { rapier, world } = useRapier()
@@ -32,11 +38,18 @@ export function Player() {
         return hit !== null
     }
 
-    useFrame((_state, delta) =>{
-        const { forward, back, left, right, jump } = getKeys()
+    useFrame((state, delta) =>{
+        const { forward: ahead, back, left, right: toRight, jump } = getKeys()
 
-        // Where the keys point, on the ground. Normalizing jeeps diagonals the same speed.
-        direction.set(Number(right) - Number(left), 0, Number(back) - Number(forward))
+        // Forward is wherever the camera faces, flattened onto the ground; right is square to it.
+        state.camera.getWorldDirection(forward)
+        forward.y = 0
+        forward.normalize()
+        right.crossVectors(forward, UP)
+        direction
+            .set(0, 0, 0)
+            .addScaledVector(forward, Number(ahead) - Number(back))
+            .addScaledVector(right, Number(toRight) - Number(left))
         if (direction.lengthSq() > 0) {
             direction.normalize()
         }

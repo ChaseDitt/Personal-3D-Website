@@ -1,5 +1,3 @@
-import { OrbitControls } from "@react-three/drei" // Controls to help move around while making this shi
-
 // Objects
 import { Spinner } from './Spinner'
 import { Crate } from './Crate'
@@ -7,20 +5,27 @@ import { Crate } from './Crate'
 //Player
 import { Player } from './Player'
 
+//Cameras
+import { DeskCamera } from './DeskCamera'
+
 // Physics
-import { Suspense } from 'react'
+import { Suspense, useRef } from 'react'
 import { CuboidCollider, Physics, RigidBody } from '@react-three/rapier'
 
+import type { Group } from 'three'
+
 export function Experiance() {
+    const model = useRef<Group>(null)
+
     return (
         <>
-            <OrbitControls makeDefault />
+            <DeskCamera target={model} />
             <ambientLight intensity={0.5} />
             <directionalLight position={[4, 6, 3]} intensity={2} castShadow shadow-mapSize={[1024, 1024]} />
 
             {/* Physics */}
             <Suspense>
-                <Physics debug>
+                <Physics>
                     {/* Simple Objects */}
                     <RigidBody type="fixed" colliders={false}>
                         <mesh rotation-x={-Math.PI / 2} receiveShadow >
@@ -38,7 +43,7 @@ export function Experiance() {
 
                     {/* Dedicated file objects */}
                     <Spinner />
-                    <Player />
+                    <Player model={model}/>
                     <Crate position={[2, 1, 0]} />
                     <Crate position={[2, 2, 0.2]} />
                     <Crate position={[2, 3, -0.2]} />
