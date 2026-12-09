@@ -25,7 +25,7 @@ export function Experiance() {
 
             {/* Physics */}
             <Suspense>
-                <Physics debug>
+                <Physics>
                     {/* Simple Objects */}
                     <RigidBody type="fixed" colliders={false}>
                         <mesh rotation-x={-Math.PI / 2} receiveShadow >

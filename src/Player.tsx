@@ -8,7 +8,7 @@ import{ useKeyboardControls } from '@react-three/drei'
 import type { Control } from './controls'
 
 // Model Imports
-import { CharacterModel } from './CharacterModel.tsx'
+import { CharacterModel, type Motion } from './CharacterModel.tsx'
 import { character, FEET } from './characterConfig'
 
 
@@ -23,13 +23,13 @@ const UP = new Vector3(0, 1, 0)
 const forward = new Vector3()
 const right = new Vector3()
 
- type PlayerProps = {
-        model: RefObject<Group | null> // The group holding the character's meshes, which the camera follows.
-    }
-
+type PlayerProps = {
+    model: RefObject<Group | null> // The group holding the character's meshes, which the camera follows.
+}
 
 export function Player({ model }: PlayerProps) {
     const body = useRef<RapierRigidBody>(null!)
+    const motion = useRef<Motion>({ speed: 0, grounded: true })
     const [, getKeys] = useKeyboardControls<Control>()
     const jumpWasDown = useRef(false)
     const { rapier, world } = useRapier()
@@ -91,6 +91,11 @@ export function Player({ model }: PlayerProps) {
             body.current.setTranslation(START, true)
             body.current.setLinvel({ x: 0, y: 0, z: 0 }, true)
         }
+
+        // Tell the animations how fast the character is going, and whether the character is grounded.
+        const moving = body.current.linvel()
+        motion.current.speed = Math.hypot(moving.x, moving.z)
+        motion.current.grounded = onGround()
     })
 
     return (
@@ -102,7 +107,7 @@ export function Player({ model }: PlayerProps) {
             />
             <group ref={model}>
                 <Suspense fallback={null}>
-                    <CharacterModel />
+                    <CharacterModel motion={motion} />
                 </Suspense>
             </group>
         </RigidBody>
