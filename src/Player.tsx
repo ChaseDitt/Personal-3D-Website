@@ -1,4 +1,4 @@
-import { useRef, type RefObject } from 'react'
+import { Suspense, useRef, type RefObject } from 'react'
 import { CapsuleCollider, RigidBody, type RapierRigidBody, useRapier, CoefficientCombineRule } from '@react-three/rapier'
 import { Vector3, type Group } from 'three'
 
@@ -7,13 +7,17 @@ import{ useFrame } from '@react-three/fiber'
 import{ useKeyboardControls } from '@react-three/drei'
 import type { Control } from './controls'
 
+// Model Imports
+import { CharacterModel } from './CharacterModel.tsx'
+import { character, FEET } from './characterConfig'
+
+
 // Player movement constants
-const START = { x: -2, y: 1, z: 3 }
+const START = { x: -2, y: FEET + 0.15, z: 3 }
 const SPEED = 4 // meters a second
 const ACCELERATION = 10 
 const direction = new Vector3()
 const JUMP_SPEED = 5
-const FEET = 0.85 // from the body's center to the bottom of the capsule
 const TURNING = 12 // How quickly the player model turns to face where they are going
 const UP = new Vector3(0, 1, 0)
 const forward = new Vector3()
@@ -40,6 +44,8 @@ export function Player({ model }: PlayerProps) {
 
     useFrame((state, delta) =>{
         const { forward: ahead, back, left, right: toRight, jump } = getKeys()
+
+        if (!model.current) return
 
         // Forward is wherever the camera faces, flattened onto the ground; right is square to it.
         state.camera.getWorldDirection(forward)
@@ -89,16 +95,15 @@ export function Player({ model }: PlayerProps) {
 
     return (
         <RigidBody ref={body} colliders={false} lockRotations position={[START.x, START.y, START.z]}>
-            <CapsuleCollider args={[0.5, 0.35]} friction={0} frictionCombineRule={CoefficientCombineRule.Min}/>
+            <CapsuleCollider 
+                args={[character.capsuleHalfHeight, character.capsuleRadius]} 
+                friction={0} 
+                frictionCombineRule={CoefficientCombineRule.Min}
+            />
             <group ref={model}>
-                <mesh castShadow>
-                    <capsuleGeometry args={[0.35, 1, 8, 16]} />
-                    <meshStandardMaterial color="dfe6ee" roughness={0.4} />
-                </mesh>
-                <mesh position={[0, 0.45, 0.3]} castShadow>
-                    <boxGeometry args={[0.2, 0.12, 0.15]} />
-                    <meshStandardMaterial color="#0aa6fb" />
-                </mesh>
+                <Suspense fallback={null}>
+                    <CharacterModel />
+                </Suspense>
             </group>
         </RigidBody>
     )
