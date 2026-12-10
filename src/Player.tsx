@@ -107,7 +107,7 @@ export function Player({ model }: PlayerProps) {
             />
             <group ref={model}>
                 <Suspense fallback={null}>
-                    <CharacterModel motion={motion} />
+                    <CharacterModel motion={motion}/>
                 </Suspense>
             </group>
         </RigidBody>

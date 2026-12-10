@@ -40,7 +40,7 @@ export function CharacterModel({ motion }: CharacterModelProps) {
         return () => playing.forEach((action) => action?.stop())
     }, [actions])
 
-    useFrame((state, delta) => {
+    useFrame((_state, delta) => {
         const idle = actions[character.animations.idle]
         const walk = actions[character.animations.walk]
         const air = actions[character.animations.jump]
@@ -63,7 +63,7 @@ export function CharacterModel({ motion }: CharacterModelProps) {
 
     return (
         <group position={[0, character.originHeight - FEET, 0]} rotation-y={character.yaw} scale={character.scale}>
-            <primitive object={model}/>
+            <primitive object={model} castShadow={true} />
         </group>
     )
 }
