@@ -4,7 +4,7 @@ import { PerspectiveCamera } from '@react-three/drei'
 import { Vector3, type Object3D } from 'three'
 
 // Where the camera sits from the cahracter: up and back, like someone seated at a desk.
-const OFFSET = new Vector3(0, 5, 12)
+const OFFSET = new Vector3(0, 10, 20)
 const FOLLOW = 3 // how quickly it catches up with the character
 
 const target = new Vector3()
