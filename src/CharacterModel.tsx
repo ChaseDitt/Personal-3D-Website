@@ -1,7 +1,7 @@
 import { useMemo, useEffect, type RefObject, useRef } from 'react'
 import { useAnimations, useGLTF, useTexture } from '@react-three/drei' // This loads the file and gives its scene
 import { useFrame } from '@react-three/fiber'
-import { Mesh, MeshStandardMaterial, Object3D, SRGBColorSpace } from 'three'
+import { Mesh, MeshStandardMaterial, SRGBColorSpace } from 'three'
 import { clone } from 'three/addons/utils/SkeletonUtils.js'
 import { character, FEET } from './characterConfig'
 
@@ -13,7 +13,12 @@ export type Motion = {
 }
 
 const BLEND = 8 // how quickly one animation hands over to another
-const BLINK_Y = 0.92 // blink bone rests at ~1.031 and drops to ~0.842 when the eyes are shut
+
+// Blinking runs on its own timer, separate from the animations
+const BLINK_LENGTH = 0.5 // seconds the eyes stay shut
+const BLINK_GAP_MIN = 2 // shortest wait between blinks, in seconds
+const BLINK_GAP_MAX = 6 // longest wait between blinks, in seconds
+const nextBlinkGap = () => BLINK_GAP_MIN + Math.random() * (BLINK_GAP_MAX - BLINK_GAP_MIN)
 
 export type CharacterModelProps = {
     motion: RefObject<Motion>
@@ -28,7 +33,7 @@ export function CharacterModel({ motion }: CharacterModelProps) {
         `${import.meta.env.BASE_URL}textures/eyes/eye_02.png`,
     ])
 
-    const { model, eyeMat, blinkBone } = useMemo(() => {
+    const { model, eyeMat } = useMemo(() => {
         const copy = clone(scene)
         for (const tex of [eyeOpen, eyeClosed]) {
             tex.flipY = false
@@ -44,12 +49,6 @@ export function CharacterModel({ motion }: CharacterModelProps) {
             toneMapped: false,
         })
 
-        // The animated blink bone lives under 'rig' (GLTFLoader renames it Bone_1)
-        let blinkBone: Object3D | undefined
-        copy.getObjectByName('rig')?.traverse((obj) => {
-            if (/^Bone(_\d+)?$/.test(obj.name)) blinkBone = obj
-        })
-
         copy.traverse((object) => {
             if (object instanceof Mesh) {
                 const isEye = object.name.startsWith('eye_01')
@@ -57,12 +56,15 @@ export function CharacterModel({ motion }: CharacterModelProps) {
                 if (isEye) object.material = eyeMat
             }
         })
-        return { model: copy, eyeMat, blinkBone: blinkBone as Object3D | undefined }
+        return { model: copy, eyeMat }
     }, [scene, eyeOpen, eyeClosed])
 
     const { actions } = useAnimations(animations, model)
 
     const blend = useRef({walk: 0, air: 0})
+
+    // Counts down to the next blink; while shut, counts down until the eyes open again
+    const blink = useRef({ timer: nextBlinkGap(), shut: false })
 
     useEffect(() => {
         const playing = [actions[character.animations.idle], actions[character.animations.walk], actions[character.animations.jump]]
@@ -71,6 +73,16 @@ export function CharacterModel({ motion }: CharacterModelProps) {
     }, [actions])
 
     useFrame((_state, delta) => {
+        const eyes = blink.current
+        eyes.timer -= delta
+        if (eyes.timer <= 0) {
+            eyes.shut = !eyes.shut
+            eyes.timer = eyes.shut ? BLINK_LENGTH : nextBlinkGap()
+            const tex = eyes.shut ? eyeClosed : eyeOpen
+            eyeMat.map = tex
+            eyeMat.emissiveMap = tex
+        }
+
         const idle = actions[character.animations.idle]
         const walk = actions[character.animations.walk]
         const air = actions[character.animations.jump]
@@ -88,14 +100,6 @@ export function CharacterModel({ motion }: CharacterModelProps) {
 
         //The feet keep pace with the ground: faster than the clip was made for plays it faster.
         walk.timeScale = Math.max(speed / character.walkClipSpeed, 0.5)
-        
-        if (blinkBone) {
-            const nextTex = blinkBone.position.y < BLINK_Y ? eyeClosed : eyeOpen
-            if (eyeMat.map !== nextTex) {
-                eyeMat.map = nextTex
-                eyeMat.emissiveMap = nextTex
-            }
-        }
     })
 
     return (
