@@ -1,6 +1,6 @@
 // Objects
 import { Desk } from './Desk'
-import { Robot } from './Robot'
+import { Robot } from './Objects/Robot/Robot'
 import { Computer, ComputerScreen } from './Objects/Computer/Computer'
 
 //Player

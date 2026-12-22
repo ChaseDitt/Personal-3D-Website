@@ -1,5 +1,5 @@
 import { PerspectiveCamera } from '@react-three/drei'
-import { COMPUTER_LOCATION, COMPUTER_ROTATION } from '../Objects/Computer/Computer'
+import { COMPUTER_LOCATION } from '../Objects/Computer/Computer'
 
 const [x, y, z] = COMPUTER_LOCATION
 
