@@ -52,7 +52,7 @@ export function Player({ model }: PlayerProps) {
         // Get the current input state for movement and jumping
         const { forward: ahead, back, left, right: toRight, jump } = getKeys()
 
-        if (!model.current) return // If the model is not loaded yet, skip this frame
+        if (!model.current || !body.current) return // If the model or physics body is not loaded yet, skip this frame
 
         // Get the forward direction of the camera and calculate the right direction for movement
         state.camera.getWorldDirection(forward)

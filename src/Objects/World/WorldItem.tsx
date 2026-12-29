@@ -2,13 +2,16 @@
 import { useMemo, type ReactNode } from 'react'
 import { useGLTF, useHelper } from '@react-three/drei'
 import { RigidBody, type RigidBodyAutoCollider } from '@react-three/rapier'
-import { PointLight, PointLightHelper, SpotLight, SpotLightHelper, type Light } from 'three'
+import { Mesh, PointLight, PointLightHelper, SpotLight, SpotLightHelper, type Light } from 'three'
 import type { ThreeEvent } from '@react-three/fiber'
+import { applyToon} from '../../Effects/toon'
+import { applyOutline } from '../../Effects/outline'
 
 export const WORLD_URL = `${import.meta.env.BASE_URL}models/world.glb` // Reference to the blender model that has everything in it
 
 // Variables that are true constants
-const LIGHT_BOOST = 2 // Multiplier for light intensity
+const ACTIVE_EFFECTS = { TOON: true, OUTLINE: true } // The mesh effects that are currently active
+const LIGHT_BOOST = ACTIVE_EFFECTS.TOON ? 1.5 : 2 // Multiplier for light intensity
 
 // Variables that are constants but the stuff inside said constants can change
 
@@ -34,6 +37,18 @@ export function WorldItem({ name, collider = 'cuboid', onClick, children }: Worl
         object.position.set(0, 0, 0)
         object.quaternion.identity()
         object.scale.set(1, 1, 1)
+
+        // Effects - In the future I want to either mix and match or just use different effects here
+        if (ACTIVE_EFFECTS.TOON) applyToon(object) // Apply toon shading to the cloned object if the effect is active
+
+        // The room and window surround everything, so they'd block the main light
+        const surrounds = name === 'room' || name === 'window'
+        object.traverse((child) => {
+            if (!(child instanceof Mesh)) return
+            child.castShadow = !surrounds
+            child.receiveShadow = true
+        })
+        if (ACTIVE_EFFECTS.OUTLINE && !['coffee'].includes(name)) applyOutline(object) // Skip the outline for these objects
 
         // Collect all spot and point lights within the object for later use
         const spots: SpotLight[] = []

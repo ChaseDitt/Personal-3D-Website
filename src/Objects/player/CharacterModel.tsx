@@ -2,11 +2,13 @@
 import { useMemo, useEffect, type RefObject, useRef } from 'react'
 import { useAnimations, useGLTF, useTexture } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
-import { Mesh, MeshStandardMaterial, SRGBColorSpace } from 'three'
+import { Mesh, MeshStandardMaterial, MeshToonMaterial, SRGBColorSpace } from 'three'
 import { clone } from 'three/addons/utils/SkeletonUtils.js'
 
 // File imports
 import { character, FEET } from './characterConfig'
+import { applyToon, toToon } from '../../Effects/toon'
+import { applyOutline } from '../../Effects/outline'
 
 // Motion type for character animation blending and grounded state.
 export type Motion = {
@@ -15,6 +17,7 @@ export type Motion = {
 }
 
 // Variables that are true constants
+const ACTIVE_EFFECTS = { TOON: true, OUTLINE: true } // The mesh effects that are currently active
 const BLEND = 8
 const BLINK_LENGTH = 0.5
 const BLINK_GAP_MIN = 2
@@ -49,7 +52,7 @@ export function CharacterModel({ motion }: CharacterModelProps) {
         }
 
         // Set the material for the eyes
-        const eyeMat = new MeshStandardMaterial({
+        const eyeStandard = new MeshStandardMaterial({
             map: eyeOpen, // Start with the eyes open
             emissive: '#ff2f00',
             emissiveMap: eyeOpen,
@@ -59,6 +62,8 @@ export function CharacterModel({ motion }: CharacterModelProps) {
             toneMapped: false,
         })
 
+        const eyeMat = (ACTIVE_EFFECTS.TOON ? toToon(eyeStandard) : eyeStandard) as MeshStandardMaterial | MeshToonMaterial
+
         // Prevent the eye material from being affected by shadows and assign it to the eye meshes
         copy.traverse((object) => {
             if (object instanceof Mesh) {
@@ -67,6 +72,11 @@ export function CharacterModel({ motion }: CharacterModelProps) {
                 if (isEye) object.material = eyeMat
             }
         })
+
+        // Effects 
+        if (ACTIVE_EFFECTS.TOON) applyToon(copy) // Apply toon shading to the character model if the effect is active
+        if (ACTIVE_EFFECTS.OUTLINE) applyOutline(copy)
+
         return { model: copy, eyeMat }
     }, [scene, eyeOpen, eyeClosed])
 

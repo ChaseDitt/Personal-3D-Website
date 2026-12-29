@@ -34,6 +34,7 @@ export function World({ view, onFocus }: WorldProps) {
             <WorldItem name="book_1001" />
             <WorldItem name="book_1002" />
             <WorldItem name="coaster" />
+            <WorldItem name="coffee" />
             <WorldItem name="coffee_mug" />
             <WorldItem name="lamp" collider="trimesh" />
             <WorldItem name="speaker_1" />
