@@ -1,0 +1,29 @@
+.paper {
+    position: relative;
+    background: white;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+    overflow: hidden;
+}
+.paper img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.paper-idle { pointer-events: none; }
+
+.paper-download {
+    position: absolute;
+    bottom: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 10px 20px;
+    background: #1f6feb;
+    color: white;
+    border-radius: 6px;
+    font: 600 16px system-ui, sans-serif;
+    text-decoration: none;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+.paper-download:hover { background: #388bfd; }

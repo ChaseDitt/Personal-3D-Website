@@ -1,13 +1,14 @@
 import Dialogue from 'react-npc-dialogue';
 
-export function Demo() {
+type RobotDialogueProps = {
+    onComplete: () => void
+}
+
+// Add new lines to click through. There are different effects on the react-npc-dialouge repo
+export function RobotDialogue({ onComplete }: RobotDialogueProps) {
     const exampleText = [
-        'Hello, my name is John Doe.',
-        'I am going to now stop talking for one second.',
-        1000,
-        'I am back.',
-        '$alert Now I am a floating window!',
-        '...Ok bye.',
+        'No AI Generated Models or Animations is used in the creation of this site.',
+        'AI tooling for code creation is utilized, but design and implementation is done by hand.'
     ];
 
     return (
@@ -17,6 +18,7 @@ export function Demo() {
             typeSpeed={50}
             confirmKeys={{ enter: '' }}
             width={320}
+            onComplete={onComplete}
         />
     )
 }
