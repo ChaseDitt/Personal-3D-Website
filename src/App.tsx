@@ -5,6 +5,7 @@ import { AgXToneMapping, NoToneMapping } from 'three'
 
 // File imports
 import { keyMap } from './Objects/player/controls'
+import { HoverLabel } from './HoverLabel/HoverLabel'
 import { Experiance } from './Experiance'
 
 const ACTIVE_EFFECTS = { TOON: true }
@@ -16,6 +17,7 @@ export default function App() {
         <color attach="background" args={['#8b9fc4']} /> // Set the background color of the canvas to the sky color that is seen through the window
         <Experiance />
       </Canvas>
+      <HoverLabel />
     </KeyboardControls>
   )
 }

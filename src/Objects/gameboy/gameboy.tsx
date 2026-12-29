@@ -21,12 +21,13 @@ const SCREEN = { size: 1.58, height: 0.9 }
 
 // Variables for when we use the Gameboy function, props if you will
 type GameboyProps = {
+    label?: string // Hover text
     active: boolean
     onInteract: () => void
 }
 
 // Export function that is called in World.tsx
-export function Gameboy({ active, onInteract }: GameboyProps) {
+export function Gameboy({ label, active, onInteract }: GameboyProps) {
     const [index, setIndex] = useState(0) // The index and setter of the current index through the model directory
 
     // Function that moves the index and changes the model
@@ -39,11 +40,11 @@ export function Gameboy({ active, onInteract }: GameboyProps) {
     // Return all the different models including the screen
     return (
         <>
-            <WorldItem name="gameboy_screen" onClick={click}>
+            <WorldItem name="gameboy_screen" label={label} onClick={click}>
                 <Screen url={MODELS[index]} label={`${index + 1} / ${MODELS.length}`} active={active} />
             </WorldItem>
-            <WorldItem name="gameboy_base" collider="hull" onClick={click} />
-            <WorldItem name="gameboy_hinge" onClick={click} />
+            <WorldItem name="gameboy_base" label={label} collider="hull" onClick={click} />
+            <WorldItem name="gameboy_hinge" label={label} onClick={click} />
         </>
     )
 }
@@ -96,7 +97,7 @@ function Spin({ children }: { children: ReactNode }) {
 function ShowcaseModel({ url }: { url: string }) {
     const { scene } = useGLTF(url)
     return (
-        <Center>
+        <Center key={url}>
             <Resize scale={1.6}>
                 <primitive object={scene} />
             </Resize>

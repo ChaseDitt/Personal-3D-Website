@@ -16,7 +16,7 @@ const RESUME_PDF = `${import.meta.env.BASE_URL}documents/resume.pdf`
 // Variables that are true constants
 const PAPER_WIDTH = 1.79
 const PAPER_HEIGHT = 2.31
-const PAPER_TURN = 1.417
+const PAPER_TURN = 1.4665
 const PAPER_LIFT = 0.017
 
 // Variables that are constants but the stuff inside said constants can change
@@ -24,14 +24,15 @@ export const clipboardCenter = new Vector3()
 
 // Variables for when we use the Clipboard function, props if you will
 type ClipboardProps = {
+    label?: string // Hover text
     active: boolean
     onInteract: () => void
 }
 
 // Export function that is called in World.tsx to render the clipboard object
-export function Clipboard({ active, onInteract }: ClipboardProps) {
+export function Clipboard({ label, active, onInteract }: ClipboardProps) {
     return (
-        <WorldItem name="clipboard" onClick={onInteract}>
+        <WorldItem name="clipboard" label={label} onClick={onInteract}>
             <Paper active={active} />
         </WorldItem>
     )

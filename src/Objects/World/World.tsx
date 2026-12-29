@@ -13,13 +13,15 @@ type WorldProps = {
 }
 
 export function World({ view, onFocus }: WorldProps) {
+    const labels = view === 'desk' // Only show the hover labels while walking around, not when zoomed in on something
+
     return (
         <>
             // Dedicated file imports
             <Robot />
-            <Computer onInteract={() => onFocus('computer')} />
-            <Clipboard active={view === 'clipboard'} onInteract={() => onFocus('clipboard')} />
-            <Gameboy active={view === 'gameboy'} onInteract={() => onFocus('gameboy')} />
+            <Computer label={labels ? 'About Me' : undefined} onInteract={() => onFocus('computer')} />
+            <Clipboard label={labels ? 'Resume' : undefined} active={view === 'clipboard'} onInteract={() => onFocus('clipboard')} />
+            <Gameboy label={labels ? 'Model Showcase' : undefined} active={view === 'gameboy'} onInteract={() => onFocus('gameboy')} />
 
             // Gameboy components
             <WorldItem name="gameboy_base" collider="hull" />

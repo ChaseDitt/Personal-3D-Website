@@ -1,11 +1,12 @@
 // Basic imports
-import { useMemo, type ReactNode } from 'react'
+import { useEffect, useMemo, type ReactNode } from 'react'
 import { useGLTF, useHelper } from '@react-three/drei'
 import { RigidBody, type RigidBodyAutoCollider } from '@react-three/rapier'
 import { Mesh, PointLight, PointLightHelper, SpotLight, SpotLightHelper, type Light } from 'three'
 import type { ThreeEvent } from '@react-three/fiber'
 import { applyToon} from '../../Effects/toon'
 import { applyOutline } from '../../Effects/outline'
+import { showLabel, hideLabel } from '../../HoverLabel/labelStore'
 
 export const WORLD_URL = `${import.meta.env.BASE_URL}models/world.glb` // Reference to the blender model that has everything in it
 
@@ -20,11 +21,12 @@ type WorldItemProps = {
     name: string  // Name that the object has in the blender model. If I change this in the blender file it needs to be updated here or it will crash                    
     collider?: RigidBodyAutoCollider  // Type of collider, cuboid by default but in cases where its complex it should be trimish 
     onClick?: (event: ThreeEvent<MouseEvent>) => void // What happens when the object is clicked
+    label?: string // Text shown next to the cursor while hovering the object. Nothing is shown if its left out
     children?: ReactNode             
 }
 
 // Render the specific object, used in World.tsx for basic objects that don't do anything, and then in their own file for complex things like the Computer, Gameboy, Clipboard, etc.
-export function WorldItem({ name, collider = 'cuboid', onClick, children }: WorldItemProps) {
+export function WorldItem({ name, collider = 'cuboid', onClick, label, children }: WorldItemProps) {
     const { scene } = useGLTF(WORLD_URL) // useGLTF takes the model reference and loads it as scene so we can extract objects from it
 
 
@@ -65,12 +67,27 @@ export function WorldItem({ name, collider = 'cuboid', onClick, children }: Worl
         return { source, object, spot: { current: spots[0] ?? null }, point: { current: points[0] ?? null } }
     }, [scene, name])
 
+    // Hide the label if it changes or goes away while the cursor is still on the object, like when you click to zoom in
+    useEffect(() => {
+        if (!label) return
+        return () => hideLabel(label)
+    }, [label])
+
+    // Only the closest object under the cursor should show its label, so stop the event from reaching the ones behind it
+    const hover = label ? {
+        onPointerMove: (e: ThreeEvent<PointerEvent>) => {
+            e.stopPropagation()
+            showLabel(label)
+        },
+        onPointerOut: () => hideLabel(label),
+    } : {}
+
     // Render the object with its rigid body and any children passed to it
     // Colliders are specified when defined, but default to cuboid if not provided. That can cause issues with complex shapes, like room did
     return (
         <group position={source.position} quaternion={source.quaternion} scale={source.scale}>
             <RigidBody type="fixed" colliders={collider}>
-                <primitive object={object} onClick={onClick} />
+                <primitive object={object} onClick={onClick} {...hover} />
             </RigidBody>
             {children}
         </group>

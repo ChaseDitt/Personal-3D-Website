@@ -1,0 +1,13 @@
+.hover-label {
+    position: fixed;
+    top: 16px;
+    left: 16px;
+    z-index: 20000000; /* drei gives its Html elements z-indexes up to about 16.8 million */
+    padding: 6px 12px;
+    background: #14100f;
+    color: white;
+    border-radius: 6px;
+    font: 600 14px system-ui, sans-serif;
+    white-space: nowrap;
+    pointer-events: none;
+}
