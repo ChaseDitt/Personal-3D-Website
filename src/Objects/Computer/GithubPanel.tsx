@@ -62,6 +62,22 @@ function GithubPanel() {
                     </div>
                 </div>
 
+                {/* Reference to my game I am working on */}
+                <div className="card">
+                    <img
+                        className="card-logo"
+                        src={`${import.meta.env.BASE_URL}images/godot-logo.png`}
+                        alt="My Game logo"
+                        onError={(e) => { e.currentTarget.hidden = true }} // Hide the logo instead of showing a broken image if the file is missing
+                    />
+                    <div>
+                        <h2>Godot Game</h2>
+                        <p className="card-dates">In Development</p>
+                        <p>
+                            I am currently working on a game using Godot and GDScript. It is a story driven game that I work on in my free time as I am passionate about game development.
+                        </p>
+                    </div>
+                </div>
 
                 {repos.map((repo) => (
                     <a key={repo.id} className="card" href={repo.html_url} target="_blank" rel="noreferrer">
