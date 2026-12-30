@@ -3,4 +3,13 @@ body,
 #root {
   height: 100%;
   margin: 0;
+  background: #0d1117; /* Same color as the computer screen, it can show through the hole in the canvas */
+}
+
+/* The computer screen is HTML that sits behind the canvas and shows through a hole in it (occlude="blending" in Computer.tsx).
+   Drei sets these too, but it clears them whenever another Html shows up, like the resume download button, so !important keeps them */
+canvas {
+  position: absolute !important;
+  z-index: 8388635 !important;
+  pointer-events: none !important;
 }

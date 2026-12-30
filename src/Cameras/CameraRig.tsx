@@ -48,9 +48,9 @@ export function CameraRig({ view, target }: CameraRigProps) {
     const look = useRef(new Vector3()) // The point the camera is looking at
     const deskFov = useRef(DESK_FOV) // The zoom you've scrolled to, kept while you visit the computer. It starts with the DESK_FOV constant cause thats the default but this one changes.
 
-     // Listen on the 3D canvas only, so scrolling the GitHub panel scrolls the panel instead of zooming
+     // Listen on the element around the canvas, because the canvas itself lets the mouse through to the computer screen behind it (see index.css)
      // useThree gives access to everything in the scenes state. .gl gets the three.js renderer, and the .domElement is the canvas element itself
-    const canvas = useThree((state) => state.gl.domElement)
+    const container = useThree((state) => state.gl.domElement.parentElement)
 
     // The useEffect that listens for the mouse wheel and changes the fov accordingly
     useEffect(() => {
@@ -66,9 +66,10 @@ export function CameraRig({ view, target }: CameraRigProps) {
             deskFov.current = Math.min(MAX_FOV, Math.max(MIN_FOV, deskFov.current + e.deltaY * ZOOM_SPEED))
         }
 
-        canvas.addEventListener('wheel', onWheel, { passive: false }) // passive: false is what allows preventDefault() inside a wheel listener
-        return () => canvas.removeEventListener('wheel', onWheel)
-    }, [canvas, view])
+        if (!container) return
+        container.addEventListener('wheel', onWheel, { passive: false }) // passive: false is what allows preventDefault() inside a wheel listener
+        return () => container.removeEventListener('wheel', onWheel)
+    }, [container, view])
 
     // Updates that are done each frame, like moving the camera smoothly and adjusting the FOV which is what is done here
     useFrame((_, delta) => {

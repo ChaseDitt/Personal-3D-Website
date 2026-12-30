@@ -39,14 +39,29 @@ function GithubPanel() {
                 <h1>Chase</h1>
                 <p>Some stuff Im working on.</p>
                 <a href={`https://github.com/${USERNAME}`} target="_blank" rel="noreferrer">@{USERNAME} on GitHub</a>
+                <a href={`https://www.linkedin.com/in/chase-dittmer/`} target="_blank" rel="noreferrer">@{'chase-dittmer'} on LinkedIn</a>
             </aside>
 
             <main className="repos">
-                {/*TODO, add work description here in its own card so I can show that off without relying on a repo */}
-                <div className="card">
-                    <h2>Work Description</h2>
-                    <p>Some description of my work that is not tied to a specific GitHub repo.</p>
+                {/* Work experience, spans both columns */}
+                <div className="card card-wide">
+                    <img
+                        className="card-logo"
+                        src={`${import.meta.env.BASE_URL}images/clientcircle.png`}
+                        alt="ClientCircle logo"
+                        onError={(e) => { e.currentTarget.hidden = true }} // Hide the logo instead of showing a broken image if the file is missing
+                    />
+                    <div>
+                        <h2>Software Engineer at ClientCircle</h2>
+                        <p className="card-dates">June 2024 – Present</p>
+                        <p>
+                            I build and maintain the CRM integrations, automated customer journeys and GraphQL APIs
+                            behind our Ruby on Rails platform. I also tune MySQL, debug production issues, help move
+                            older pages to React and TypeScript, and built an internal Electron app for our engineering team.
+                        </p>
+                    </div>
                 </div>
+
 
                 {repos.map((repo) => (
                     <a key={repo.id} className="card" href={repo.html_url} target="_blank" rel="noreferrer">

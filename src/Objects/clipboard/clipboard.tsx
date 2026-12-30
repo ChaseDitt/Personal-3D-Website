@@ -14,7 +14,7 @@ const RESUME_IMAGE = `${import.meta.env.BASE_URL}documents/resume.png`
 const RESUME_PDF = `${import.meta.env.BASE_URL}documents/resume.pdf`
 
 // Variables that are true constants
-const PAPER_WIDTH = 1.79
+const PAPER_WIDTH = 1.635
 const PAPER_HEIGHT = 2.31
 const PAPER_TURN = 1.4665
 const PAPER_LIFT = 0.017
@@ -74,7 +74,7 @@ function Paper({ active }: { active: boolean }) {
 
     return (
         <group ref={anchor} position={position} rotation={[0, PAPER_TURN, 0]}>
-            <mesh rotation={[-Math.PI / 2, 0, 0]}>
+            <mesh position={[0, 0, 0.1]} rotation={[-Math.PI / 2, 0, 0]}>
                 <planeGeometry args={[PAPER_WIDTH, PAPER_HEIGHT]} /> // The geometry of the paper plane
                 <meshStandardMaterial map={texture} roughness={0.9} /> // The resume texture applied to the paper
 

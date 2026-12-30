@@ -47,6 +47,24 @@
 .card:hover { border-color: #58a6ff; }
 .card h2    { margin: 0 0 8px; font-size: 18px; color: #58a6ff; }
 .card p     { margin: 0; flex: 1; color: #8b949e; font-size: 14px; }
+
+/* Work experience card, takes up the full row with the logo on the left */
+.card-wide {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 16px;
+}
+.card-logo {
+    width: 64px;
+    height: 64px;
+    flex-shrink: 0;
+    object-fit: contain;
+    border-radius: 8px;
+}
+.card .card-dates { margin-bottom: 8px; font-size: 13px; }
+.card-wide p { line-height: 1.5; }
+
 .card-footer {
     display: flex;
     justify-content: space-between;

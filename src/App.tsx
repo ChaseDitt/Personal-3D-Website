@@ -1,6 +1,6 @@
 // Basic imports
 import { Canvas } from '@react-three/fiber'
-import { KeyboardControls } from '@react-three/drei'
+import { KeyboardControls, Loader } from '@react-three/drei'
 import { AgXToneMapping, NoToneMapping } from 'three'
 
 // File imports
@@ -18,6 +18,11 @@ export default function App() {
         <Experiance />
       </Canvas>
       <HoverLabel />
+      <Loader
+        containerStyles={{ zIndex: 20000001, background: '#0d1117' }}
+        barStyles={{ background: '#58a6ff' }}
+        dataInterpolation={(p) => `Loading ${p.toFixed(0)}%`}
+      />
     </KeyboardControls>
   )
 }
