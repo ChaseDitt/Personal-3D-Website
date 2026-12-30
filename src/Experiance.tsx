@@ -1,5 +1,5 @@
 // Basic imports
-import { Suspense, useRef, useState, useEffect } from 'react'
+import { Suspense, useRef, useEffect } from 'react'
 import { Physics } from '@react-three/rapier'
 import type { Group } from 'three'
 
@@ -9,10 +9,15 @@ import { Player } from './Objects/player/Player'
 import { CameraRig, type View } from './Cameras/CameraRig'
 import { WorldLighting } from './Objects/World/WorldLighting'
 
+// Variables for when we use the Experiance function, props if you will
+type ExperianceProps = {
+    view: View // The current camera view that is used in things like the CameraRig
+    setView: (view: View) => void
+}
+
 // Exported to App.tsx to render what the user sees on the canvas
-export function Experiance() {
+export function Experiance({ view, setView }: ExperianceProps) {
     const model = useRef<Group>(null) // Reference to the player's 3D model, used for camera targeting and other interactions
-    const [view, setView] = useState<View>('desk') // The current camera view that is used in things like the CameraRig and probably other things in the future
 
     // A basic method that is the same for any view interaction so is defined here. Set the view back to default ('desk') when Escape is pressed
     useEffect(() => {
@@ -21,7 +26,7 @@ export function Experiance() {
         }
         window.addEventListener('keydown', onKey)
         return () => window.removeEventListener('keydown', onKey)
-    }, [])
+    }, [setView])
 
     // Return all the components that are rendered in the scene
     // CameraRig, lighting, world, and player components are all rendered here

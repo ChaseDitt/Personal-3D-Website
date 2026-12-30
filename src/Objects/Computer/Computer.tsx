@@ -11,6 +11,7 @@ import GitHubPanel from './GithubPanel'
 
 // Variables for when we use the ComputerScreen function, props if you will
 type ComputerProps = {
+    active: boolean
     label?: string // Hover text
     onInteract: () => void
 }
@@ -33,16 +34,16 @@ const toPixels = new Matrix4()
 const matrix = new Matrix4()
 
 // Export function that is called in World.tsx to render the computer object
-export function Computer({ label, onInteract }: ComputerProps) {
+export function Computer({ active, label, onInteract }: ComputerProps) {
     return (
         <WorldItem name="computer" label={label} onClick={onInteract}>
-            <ComputerScreen label={label} />
+            <ComputerScreen active={active} label={label} onInteract={onInteract} />
         </WorldItem>
     )
 }
 
 // Render the computer screen, including the GitHub panel inside it, call this in the Computer function
-function ComputerScreen({ label }: { label?: string }) {
+function ComputerScreen({ active, label, onInteract }: ComputerProps) {
 
     // Get the location of the computer model in the 3D world
     const anchor = useRef<Group>(null)
@@ -85,6 +86,12 @@ function ComputerScreen({ label }: { label?: string }) {
                         if (label) showLabel(label)
                     }}
                     onPointerLeave={() => label && hideLabel(label)}
+                    onClickCapture={(e) => {
+                        if (active) return // Zoomed in already, so let the links work
+                        e.preventDefault() // Zoom in instead of opening a link
+                        onInteract()
+                    }}
+                    onClick={(e) => e.stopPropagation()} // The 3D scene would think the click was somewhere else
                 >
                     <GitHubPanel />
                 </div>

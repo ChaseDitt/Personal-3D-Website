@@ -1,0 +1,23 @@
+.touch { display: none; }
+
+/* Only show the controls when the main input is a finger */
+@media (pointer: coarse) {
+    .touch {
+        display: grid;
+        place-items: center;
+        box-sizing: border-box;
+        position: fixed;
+        z-index: 19000000; /* above the canvas and drei's Html, below the loader */
+        touch-action: none; /* stops the page from scrolling while you drag */
+        -webkit-user-select: none;
+        user-select: none;
+        border: 2px solid white;
+        background: rgba(20, 16, 15, 0.5);
+        color: white;
+        font: 600 16px system-ui, sans-serif;
+    }
+    .touch-stick { left: 24px; bottom: 32px; width: 120px; height: 120px; border-radius: 50%; }
+    .touch-knob  { width: 48px; height: 48px; border-radius: 50%; background: white; }
+    .touch-jump  { right: 24px; bottom: 52px; width: 80px; height: 80px; border-radius: 50%; }
+    .touch-back  { left: 16px; top: 16px; padding: 12px 20px; border-radius: 8px; }
+}

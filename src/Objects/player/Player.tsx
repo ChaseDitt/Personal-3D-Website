@@ -7,6 +7,7 @@ import{ useKeyboardControls } from '@react-three/drei'
 
 // File imports
 import type { Control } from './controls.ts'
+import { touch } from './touchInput.ts'
 import { CharacterModel, type Motion } from './CharacterModel.tsx'
 import { character, FEET } from './characterConfig.ts'
 
@@ -49,8 +50,9 @@ export function Player({ model }: PlayerProps) {
     // Update the player model each frame based on input and physics
     useFrame((state, delta) =>{
 
-        // Get the current input state for movement and jumping
-        const { forward: ahead, back, left, right: toRight, jump } = getKeys()
+        // Get the current input state for movement and jumping, from the keyboard or the phone controls
+        const { forward: ahead, back, left, right: toRight, jump: jumpKey } = getKeys()
+        const jump = jumpKey || touch.jump
 
         if (!model.current || !body.current) return // If the model or physics body is not loaded yet, skip this frame
 
@@ -61,13 +63,13 @@ export function Player({ model }: PlayerProps) {
         right.crossVectors(forward, UP)
         direction
             .set(0, 0, 0)
-            .addScaledVector(forward, Number(ahead) - Number(back))
-            .addScaledVector(right, Number(toRight) - Number(left))
+            .addScaledVector(forward, Number(ahead) - Number(back) + touch.y)
+            .addScaledVector(right, Number(toRight) - Number(left) + touch.x)
 
         // Calculate the final movement direction based on input and camera orientation
-        if (direction.lengthSq() > 0) {
-            direction.normalize()
-        }
+        // The longest it can be is 1, but it can be shorter so pushing the phone joystick a little walks slowly
+        direction.clampLength(0, 1)
+
         // Apply movement based on the input direction and whether the player is on the ground
         if (jump && !jumpWasDown.current && onGround()) {
             body.current.applyImpulse({ x: 0, y: body.current.mass() * JUMP_SPEED, z: 0}, true)

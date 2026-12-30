@@ -19,7 +19,7 @@ export function World({ view, onFocus }: WorldProps) {
         <>
             // Dedicated file imports
             <Robot />
-            <Computer label={labels ? 'About Me' : undefined} onInteract={() => onFocus('computer')} />
+            <Computer active={view === 'computer'} label={labels ? 'About Me' : undefined} onInteract={() => onFocus('computer')} />
             <Clipboard label={labels ? 'Resume' : undefined} active={view === 'clipboard'} onInteract={() => onFocus('clipboard')} />
             <Gameboy label={labels ? 'Model Showcase' : undefined} active={view === 'gameboy'} onInteract={() => onFocus('gameboy')} />
 

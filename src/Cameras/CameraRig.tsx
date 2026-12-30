@@ -2,7 +2,7 @@
 import { useEffect, useRef, type RefObject } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { PerspectiveCamera } from '@react-three/drei'
-import { Vector3, type Object3D, type PerspectiveCamera as Camera } from 'three'
+import { MathUtils, Vector3, type Object3D, type PerspectiveCamera as Camera } from 'three'
 
 // Import the view points for the interactive objects
 import { computerScreen } from '../Objects/Computer/Computer'
@@ -28,6 +28,13 @@ const MIN_FOV = 15           // Most zoomed in
 const MAX_FOV = 60           // Most zoomed out
 const ZOOM_SPEED = 0.02      // degrees of FOV per unit of wheel movement (one mouse notch ≈ 100 units, so ≈ 2°)
 const SPEED = 3 // Speed of the transition between cameras
+const MIN_ASPECT = 0.9 // Screens narrower than this (width / height), like phones, get a wider fov so the sides aren't cut off
+
+// Widen the fov on narrow screens so you see as much from side to side as you would at MIN_ASPECT
+function fitFov(fov: number, aspect: number) {
+    if (aspect >= MIN_ASPECT) return fov
+    return MathUtils.radToDeg(2 * Math.atan(Math.tan(MathUtils.degToRad(fov) / 2) * MIN_ASPECT / aspect))
+}
 
 // Variables that are constants but the stuff inside said constants can change
 const player = new Vector3()
@@ -72,7 +79,7 @@ export function CameraRig({ view, target }: CameraRigProps) {
     }, [container, view])
 
     // Updates that are done each frame, like moving the camera smoothly and adjusting the FOV which is what is done here
-    useFrame((_, delta) => {
+    useFrame(({ size }, delta) => {
         const cam = camera.current // Three.js camera which is automatically created by React3Fiber in the return ref
         if (!cam) return
 
@@ -103,7 +110,7 @@ export function CameraRig({ view, target }: CameraRigProps) {
         cam.lookAt(look.current) // Update where the camera is moving so its always focused on the target point
 
         // Ease the zoom
-        const fov = view === 'desk' ? deskFov.current : FOCUS[view].fov
+        const fov = fitFov(view === 'desk' ? deskFov.current : FOCUS[view].fov, size.width / size.height)
          if (Math.abs(cam.fov - fov) > 0.01) {
             cam.fov += (fov - cam.fov) * t
             cam.updateProjectionMatrix()
