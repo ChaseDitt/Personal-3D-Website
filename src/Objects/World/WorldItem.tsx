@@ -8,7 +8,7 @@ import { applyToon} from '../../Effects/toon'
 import { applyOutline } from '../../Effects/outline'
 import { showLabel, hideLabel } from '../../HoverLabel/labelStore'
 
-export const WORLD_URL = `${import.meta.env.BASE_URL}models/world.glb` // Reference to the blender model that has everything in it
+export const WORLD_URL = `${import.meta.env.BASE_URL}models/world-webp.glb` // Reference to the blender model that has everything in it
 
 // Variables that are true constants
 const ACTIVE_EFFECTS = { TOON: true, OUTLINE: true } // The mesh effects that are currently active

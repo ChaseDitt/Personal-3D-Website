@@ -12,6 +12,12 @@ type Repo = { id: number; name: string; description: string | null; html_url: st
 const USERNAME = 'ChaseDitt'
 const HIDDEN = [USERNAME, 'some-old-experiment']
 
+// Logos for specific repos. The key is the exact repo name on GitHub, the value is a file in public/images
+const REPO_LOGOS: Record<string, string> = {
+    'Personal-3D-Website': 'momo-logo.png',
+    'runomicon': 'runelite-logo.png'
+}
+
 // Make a request to github to get my public repos. Repos in HIDDEN will be removed
 let reposRequest: Promise<Repo[]> | null = null
 function loadRepos() {
@@ -81,6 +87,14 @@ function GithubPanel() {
 
                 {repos.map((repo) => (
                     <a key={repo.id} className="card" href={repo.html_url} target="_blank" rel="noreferrer">
+                        {REPO_LOGOS[repo.name] && (
+                            <img
+                                className="card-logo"
+                                src={`${import.meta.env.BASE_URL}images/${REPO_LOGOS[repo.name]}`}
+                                alt={`${repo.name} logo`}
+                                onError={(e) => { e.currentTarget.hidden = true }}
+                            />
+                        )}
                         <h2>{repo.name}</h2>
                         <p>{repo.description ?? 'No description yet.'}</p>
                         <div className="card-footer">
