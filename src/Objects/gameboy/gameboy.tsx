@@ -13,6 +13,8 @@ const MODELS = Object.values(
     import.meta.glob<string>('../../assets/showcase/*.glb', { eager: true, query: '?url', import: 'default' }),
 )
 
+MODELS.forEach((url) => useGLTF.preload(url)) // Ensure the showcase models preload so looking at them doesn't trigger the loading animation again
+
 // Location of the gameboy in the 3D world, including the view and offset for the camera
 export const gameboyScreen = new Vector3()
 
